@@ -1,0 +1,62 @@
+{
+  "bron": "https://www.creg.be/nl/consumenten/prijzen-en-tarieven/tarief-voor-terugbetaling-thuisladen-bedrijfswagens",
+  "eenheid": "EUR/kWh",
+  "tarieven": [
+    {
+      "begin": "2027-01-01",
+      "einde": "2027-03-31",
+      "vlaanderen": 0.3616,
+      "brussel": 0.4136,
+      "wallonie": 0.4188
+    },
+    {
+      "begin": "2026-10-01",
+      "einde": "2026-12-31",
+      "vlaanderen": 0.3225,
+      "brussel": 0.3688,
+      "wallonie": 0.3779
+    },
+    {
+      "begin": "2026-07-01",
+      "einde": "2026-09-30",
+      "vlaanderen": 0.3222,
+      "brussel": 0.3719,
+      "wallonie": 0.3783
+    },
+    {
+      "begin": "2026-04-01",
+      "einde": "2026-06-30",
+      "vlaanderen": 0.3191,
+      "brussel": 0.3555,
+      "wallonie": 0.3636
+    },
+    {
+      "begin": "2026-01-01",
+      "einde": "2026-03-31",
+      "vlaanderen": 0.3132,
+      "brussel": 0.3426,
+      "wallonie": 0.3523
+    },
+    {
+      "begin": "2025-10-01",
+      "einde": "2025-12-31",
+      "vlaanderen": 0.307,
+      "brussel": 0.3356,
+      "wallonie": 0.3457
+    },
+    {
+      "begin": "2025-07-01",
+      "einde": "2025-09-30",
+      "vlaanderen": 0.3456,
+      "brussel": 0.3787,
+      "wallonie": 0.3843
+    },
+    {
+      "begin": "2025-04-01",
+      "einde": "2025-06-30",
+      "vlaanderen": 0.3194,
+      "brussel": 0.3585,
+      "wallonie": 0.3618
+    }
+  ]
+}

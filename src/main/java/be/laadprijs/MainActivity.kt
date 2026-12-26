@@ -13,10 +13,6 @@ import java.time.format.DateTimeFormatter
 
 val ZONE: ZoneId = ZoneId.of("Europe/Brussels")
 val REGIONS = arrayOf("Vlaanderen", "Brussel", "Wallonië")
-// CREG-plafonds in €/kWh per kwartaal: Vlaanderen, Brussel, Wallonië
-val CREG = mapOf(
-    "2026-4" to doubleArrayOf(0.3225, 0.3688, 0.3779),
-    "2027-1" to doubleArrayOf(0.3616, 0.4136, 0.4188))
 
 class Point(val time: ZonedDateTime, val epex: Double, val price: Double)
 
@@ -56,12 +52,16 @@ class MainActivity : Activity() {
         chart.show(emptyList(), 0.0)
         info.text = "Laden…"
         val override = num("creg", Double.NaN)
-        val creg = if (!override.isNaN()) override else
-            CREG["${day.year}-${(day.monthValue + 2) / 3}"]?.get(prefs.getInt("region", 0))
-        if (creg == null) { info.text = "Geen CREG-tarief bekend voor $day. Vul het in bij Instellingen."; return }
+        val region = prefs.getInt("region", 0)
         val a = num("a", 1.0); val b = num("b", 0.0); val c = num("c", 0.0)
         val d = num("d", 1.06); val e = num("e", 0.0)
         Thread {
+            // De handmatige waarde uit Instellingen heeft altijd voorrang.
+            val creg = if (!override.isNaN()) override else Creg.tarief(applicationContext, day, region)
+            if (creg == null) {
+                runOnUiThread { if (wanted == offset) info.text = getString(R.string.creg_onbekend, day) }
+                return@Thread
+            }
             val result = runCatching {
                 val json = JSONObject(URL("https://api.energy-charts.info/price?bzn=BE&start=$day&end=$day").readText())
                 val t = json.getJSONArray("unix_seconds"); val p = json.getJSONArray("price")
