@@ -9,6 +9,19 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v5
         with: { gradle-version: '8.9' }
+      # Vaste testsleutel, zodat een nieuwe APK over de vorige geinstalleerd kan worden.
+      - name: Testsleutel klaarzetten
+        env:
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$DEBUG_KEYSTORE_BASE64" ]; then
+            echo "::error::Secret DEBUG_KEYSTORE_BASE64 ontbreekt"
+            exit 1
+          fi
+          export ANDROID_USER_HOME="$RUNNER_TEMP/android"
+          mkdir -p "$ANDROID_USER_HOME"
+          echo "$DEBUG_KEYSTORE_BASE64" | base64 --decode > "$ANDROID_USER_HOME/debug.keystore"
+          echo "ANDROID_USER_HOME=$ANDROID_USER_HOME" >> "$GITHUB_ENV"
       - run: gradle assembleDebug
       - uses: actions/upload-artifact@v7
         with: { name: laadprijs-apk, path: build/outputs/apk/debug/*.apk, if-no-files-found: error }
