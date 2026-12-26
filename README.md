@@ -34,11 +34,25 @@ De workflow faalt, en schrijft niets weg, als:
 
 De kwartierprijzen komen van [Energy-Charts](https://www.energy-charts.info/) van Fraunhofer ISE, met gegevens van Bundesnetzagentur | SMARD.de (licentie [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.nl)). De API laat 2 aanvragen per minuut toe; daarom onthoudt de app opgehaalde dagen tot je ze afsluit. De app rekent ze om van €/MWh naar €/kWh.
 
-De workflow **EPEX-prijzen controleren** roept de API elke dag aan. Hij faalt, en GitHub stuurt je dan een e-mail, als:
+### Reservebron
 
-- de API na drie pogingen niet bereikbaar is;
-- velden of eenheid gewijzigd zijn;
-- de prijzen van vandaag niet precies 96 kwartieren bevatten (92 of 100 op de dagen met zomer- en wintertijd).
+Geeft Energy-Charts een fout, geen antwoord of een onbruikbaar antwoord, dan haalt de app de prijzen meteen bij [SMARD.de](https://www.smard.de/) van de Bundesnetzagentur. Dat zijn dezelfde Belgische day-ahead kwartierprijzen. Onder de grafiek staat welke bron gebruikt is. Ook de dagelijkse melding werkt met de reservebron. Er is geen sleutel of account nodig.
+
+Goed om te weten:
+
+- De app gebruikt de gegevensbestanden achter de grafieken van SMARD.de. Die zijn openbaar, maar niet officieel als API gedocumenteerd en kunnen dus zonder aankondiging wijzigen.
+- De gegevens vallen onder CC BY 4.0. SMARD.de meldt wel dat het de licentie voor groothandelsprijzen [opnieuw bekijkt](https://www.smard.de/en/datennutzung).
+
+### Dagelijkse controle
+
+De workflow **EPEX-prijzen controleren** controleert elke dag beide bronnen. Hij faalt, en GitHub stuurt je dan een e-mail, als:
+
+- geen van beide bronnen na drie pogingen bereikbaar is;
+- het adres, de velden of de eenheid van een bron gewijzigd zijn;
+- de prijzen van vandaag niet precies 96 kwartieren bevatten (92 of 100 op de dagen met zomer- en wintertijd);
+- de twee bronnen verschillende prijzen geven.
+
+Is maar één bron onbereikbaar, dan geeft de workflow enkel een waarschuwing, want de app schakelt zelf over.
 
 Een dag zelf controleren kan met `python tools/check_epex.py 2026-10-25`.
 

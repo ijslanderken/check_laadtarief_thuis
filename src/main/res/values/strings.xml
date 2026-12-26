@@ -53,13 +53,14 @@
     <string name="creg_onbekend">Geen CREG-tarief bekend voor %1$s. Vul het in bij Instellingen.</string>
 
     <string name="epex_url" translatable="false">https://api.energy-charts.info/price?bzn=BE&amp;start=%1$s&amp;end=%1$s</string>
+    <!-- 4996 = day-ahead prijs van België; %1$s = begin van de week in milliseconden -->
+    <string name="smard_url" translatable="false">https://www.smard.de/app/chart_data/4996/DE/4996_DE_quarterhour_%1$s.json</string>
     <string name="epex_geen_verbinding">Prijzen niet opgehaald: geen verbinding. Controleer je internet en tik op Vandaag of Morgen.</string>
-    <string name="epex_serverfout">Prijzen niet opgehaald: Energy-Charts is tijdelijk niet beschikbaar (fout %1$d).</string>
-    <string name="epex_te_veel">Prijzen niet opgehaald: te veel aanvragen. Probeer het over een minuut opnieuw.</string>
-    <string name="epex_onverwacht">Prijzen niet opgehaald: onverwacht antwoord van Energy-Charts.</string>
+    <string name="epex_niet_beschikbaar">Prijzen niet opgehaald: Energy-Charts en SMARD.de zijn tijdelijk niet beschikbaar. Probeer het later opnieuw.</string>
     <string name="epex_nog_niet">Nog geen prijzen voor %1$s. Ze verschijnen meestal in de vroege namiddag van de dag ervoor.</string>
     <string name="bron">Bron: Energy-Charts, Bundesnetzagentur | SMARD.de (CC BY 4.0)</string>
-    <string name="bron_onvolledig">Bron: Energy-Charts, Bundesnetzagentur | SMARD.de (CC BY 4.0). Onvolledig: %1$d van %2$d kwartieren.</string>
+    <string name="bron_smard">Bron: Bundesnetzagentur | SMARD.de (CC BY 4.0), want Energy-Charts is niet beschikbaar</string>
+    <string name="bron_onvolledig">%1$s. Onvolledig: %2$d van %3$d kwartieren.</string>
 
     <string name="epex_onvolledig">De prijzen voor %1$s zijn nog niet volledig.</string>
 

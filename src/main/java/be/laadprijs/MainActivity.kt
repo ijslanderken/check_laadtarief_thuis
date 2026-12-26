@@ -85,8 +85,9 @@ class MainActivity : Activity() {
                     if (wanted != offset) return@runOnUiThread
                     chart.onSelect = { toonWaarden(it, prijzen.creg) }
                     chart.show(prijzen.punten, prijzen.creg)
-                    if (!prijzen.volledig)
-                        source.text = getString(R.string.bron_onvolledig, prijzen.punten.size, prijzen.verwacht)
+                    val bron = getString(prijzen.bron)
+                    source.text = if (prijzen.volledig) bron else
+                        getString(R.string.bron_onvolledig, bron, prijzen.punten.size, prijzen.verwacht)
                 }
             } catch (f: PrijsFout) {
                 runOnUiThread { if (wanted == offset) toonBericht(f.melding(this)) }
