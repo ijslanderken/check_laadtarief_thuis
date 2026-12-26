@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Uit icon.png -->
+    <color name="achtergrond">#0D1E28</color>
+    <color name="accent">#DA8630</color>
+    <color name="lager">#307B5C</color>
+
+    <!-- Afgeleid van de achtergrond: 7% en 16% wit -->
+    <color name="kaart">#1E2E37</color>
+    <color name="lijn">#34424A</color>
+
+    <color name="hoger">#B5483F</color>
+    <!-- Vlakken in de grafiek: dezelfde kleuren met 35% dekking -->
+    <color name="vlak_lager">#59307B5C</color>
+    <color name="vlak_hoger">#59B5483F</color>
+
+    <color name="tekst">#F2F5F7</color>
+    <color name="tekst_gedempt">#9FB1BF</color>
+    <color name="prijslijn">#DCE4EA</color>
+</resources>

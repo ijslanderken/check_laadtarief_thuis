@@ -50,5 +50,18 @@ De app kijkt elke dag vanaf 12:45 (Belgische tijd) of de prijzen van morgen er z
 
 In Instellingen kun je de melding uitzetten en met **Test melding** meteen uitproberen. De test gebruikt je bewaarde instellingen, en de prijzen van vandaag zolang die van morgen er niet zijn. Op Android 13 en hoger moet je meldingen eenmalig toestaan.
 
+## App-icoon vervangen
+
+Het icoon wordt gemaakt uit `icon.png` (vierkant, het logo op een egale achtergrond). Vervang dat bestand en voer dit uit, met Python 3:
+
+```
+python -m pip install pillow
+python tools/make_icons.py
+```
+
+Bekijk daarna `docs/icoon-voorbeeld.png` en commit de gewijzigde bestanden. Pillow is alleen nodig voor dit script, niet voor de app.
+
+De kleuren van de app zelf staan los van het icoon, in `src/main/res/values/colors.xml`.
+
 ## Geplande workflows
 GitHub schakelt geplande workflows in een openbare repo uit na 60 dagen zonder activiteit in de repo. Open dan de workflow onder **Actions** en klik op **Enable workflow**.

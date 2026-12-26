@@ -1,54 +1,44 @@
 package be.laadprijs
 
 import android.Manifest
-import android.app.*
-import android.content.Context
+import android.app.Activity
+import android.app.AlertDialog
 import android.content.Intent
-import android.graphics.*
+import android.content.res.ColorStateList
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
-import android.util.TypedValue
-import android.view.*
-import android.widget.*
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ArrayAdapter
+import android.widget.EditText
+import android.widget.RadioGroup
+import android.widget.Spinner
+import android.widget.Switch
+import android.widget.TextView
 import androidx.work.ExistingWorkPolicy
-import java.time.*
-import java.time.format.DateTimeFormatter
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZonedDateTime
 
 val ZONE: ZoneId = ZoneId.of("Europe/Brussels")
-val REGIONS = arrayOf("Vlaanderen", "Brussel", "Wallonië")
 
 class Point(val time: ZonedDateTime, val epex: Double, val price: Double)
 
 class MainActivity : Activity() {
     private val prefs by lazy { instellingen(this) }
-    private lateinit var info: TextView
-    private lateinit var chart: Chart
-    private lateinit var source: TextView
+    private val chart by lazy { findViewById<Chart>(R.id.grafiek) }
+    private val source by lazy { findViewById<TextView>(R.id.bron) }
     private var hint: TextView? = null
     private var offset = 0L
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
-        info = TextView(this).apply { textSize = 16f; minLines = 5 }
-        chart = Chart(this) { info.text = it }
-        source = TextView(this).apply {
-            setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.tekst_label))
-        }
-        val bar = LinearLayout(this)
-        fun button(t: String, action: () -> Unit) = bar.addView(
-            Button(this).apply { text = t; setOnClickListener { action() } },
-            LinearLayout.LayoutParams(0, -2, 1f))
-        button("Vandaag") { offset = 0; load() }
-        button("Morgen") { offset = 1; load() }
-        button("Instellingen") { settings() }
-        setContentView(LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(24, 24, 24, 24)
-            addView(bar); addView(info)
-            addView(chart, LinearLayout.LayoutParams(-1, 0, 1f))
-            addView(source)
-        })
+        setContentView(R.layout.scherm)
+        // Een tik op de al gekozen dag haalt de prijzen opnieuw op.
+        findViewById<View>(R.id.vandaag).setOnClickListener { offset = 0; load() }
+        findViewById<View>(R.id.morgen).setOnClickListener { offset = 1; load() }
+        findViewById<View>(R.id.instellingen).setOnClickListener { settings() }
         if (b == null) openDag(intent)
         Melding.plan(this, ExistingWorkPolicy.KEEP)
     }
@@ -83,134 +73,98 @@ class MainActivity : Activity() {
     private fun load() {
         val day = LocalDate.now(ZONE).plusDays(offset)
         val wanted = offset
+        findViewById<RadioGroup>(R.id.dagkeuze).check(if (offset == 0L) R.id.vandaag else R.id.morgen)
+        chart.onSelect = {}
         chart.show(emptyList(), 0.0)
-        info.text = "Laden…"
+        toonBericht(getString(R.string.laden))
         source.text = getString(R.string.bron)
         Thread {
             try {
                 val prijzen = Dagprijzen.haal(applicationContext, day)
                 runOnUiThread {
                     if (wanted != offset) return@runOnUiThread
+                    chart.onSelect = { toonWaarden(it, prijzen.creg) }
                     chart.show(prijzen.punten, prijzen.creg)
                     if (!prijzen.volledig)
                         source.text = getString(R.string.bron_onvolledig, prijzen.punten.size, prijzen.verwacht)
                 }
             } catch (f: PrijsFout) {
-                runOnUiThread { if (wanted == offset) info.text = f.melding(this) }
+                runOnUiThread { if (wanted == offset) toonBericht(f.melding(this)) }
             }
         }.start()
     }
 
-    private fun settings() {
-        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(48, 16, 48, 16) }
-        val fields = listOf(
-            "a" to "A: factor (standaard 1)", "b" to "B: vaste variabele toeslag (€/kWh)",
-            "c" to "C: overige kosten met BTW (€/kWh)", "d" to "D: BTW-vermenigvuldiger (1,06 = 6%)",
-            "e" to "E: kosten zonder BTW (€/kWh)", "creg" to "CREG €/kWh (leeg = automatisch)"
-        ).map { (key, label) ->
-            box.addView(TextView(this).apply { text = label })
-            key to EditText(this).apply { setText(prefs.getString(key, "")); box.addView(this) }
+    private fun toonBericht(tekst: String) {
+        findViewById<View>(R.id.waarden).visibility = View.INVISIBLE
+        findViewById<TextView>(R.id.bericht).text = tekst
+    }
+
+    private fun toonWaarden(p: Point, creg: Double) {
+        fun zet(id: Int, tekst: String) { findViewById<TextView>(id).text = tekst }
+        zet(R.id.bericht, "")
+        zet(R.id.datum, Opmaak.datum(p.time.toLocalDate()))
+        zet(R.id.tijdvak, getString(R.string.tijdvak, Opmaak.tijd(p.time), Opmaak.tijd(p.time.plusMinutes(15))))
+        zet(R.id.prijs, getString(R.string.per_kwh, Opmaak.getal(p.price, 4)))
+        zet(R.id.creg, getString(R.string.per_kwh, Opmaak.getal(creg, 4)))
+        zet(R.id.verschil, getString(R.string.per_kwh, Opmaak.getal(creg - p.price, 4, metTeken = true)))
+        zet(R.id.epex, getString(R.string.per_mwh, Opmaak.getal(p.epex * 1000, 2)))
+        val lager = creg > p.price
+        findViewById<TextView>(R.id.oordeel).apply {
+            text = getString(if (lager) R.string.lager_dan_creg else R.string.hoger_dan_creg)
+            compoundDrawableTintList = ColorStateList.valueOf(getColor(if (lager) R.color.lager else R.color.hoger))
         }
-        val region = Spinner(this).apply {
-            adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, REGIONS)
+        findViewById<View>(R.id.waarden).visibility = View.VISIBLE
+    }
+
+    private fun settings() {
+        val scherm = layoutInflater.inflate(R.layout.instellingen, null)
+        fun veld(houder: Int, sleutel: String, naam: Int, hulp: Int): Pair<String, EditText> {
+            val lijst = scherm.findViewById<ViewGroup>(houder)
+            val rij = layoutInflater.inflate(R.layout.veld, lijst, false)
+            rij.findViewById<TextView>(R.id.naam).text = getString(naam)
+            rij.findViewById<TextView>(R.id.hulp).text = getString(hulp)
+            val invoer = rij.findViewById<EditText>(R.id.invoer)
+            invoer.contentDescription = getString(naam)
+            invoer.setText(prefs.getString(sleutel, ""))
+            lijst.addView(rij)
+            return sleutel to invoer
+        }
+        val fields = listOf(
+            veld(R.id.formule, "a", R.string.veld_a, R.string.hulp_a),
+            veld(R.id.formule, "b", R.string.veld_b, R.string.hulp_b),
+            veld(R.id.formule, "c", R.string.veld_c, R.string.hulp_c),
+            veld(R.id.formule, "d", R.string.veld_d, R.string.hulp_d),
+            veld(R.id.formule, "e", R.string.veld_e, R.string.hulp_e),
+            veld(R.id.creg_veld, "creg", R.string.veld_creg, R.string.hulp_creg))
+        val region = scherm.findViewById<Spinner>(R.id.gewest).apply {
+            adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item,
+                resources.getStringArray(R.array.gewesten))
             setSelection(prefs.getInt("region", 0))
         }
-        box.addView(region)
-        val melding = Switch(this).apply {
-            text = getString(R.string.melding_schakelaar)
+        val melding = scherm.findViewById<Switch>(R.id.melding).apply {
             isChecked = Melding.isAan(context)
             setOnCheckedChangeListener { _, aan -> if (aan) vraagToestemming() }
         }
-        box.addView(melding)
-        hint = TextView(this).apply {
-            text = getString(R.string.melding_hint)
+        hint = scherm.findViewById<TextView>(R.id.hint).apply {
             setOnClickListener {
                 startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                     .putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
             }
         }
-        box.addView(hint)
         toonHint()
-        box.addView(Button(this).apply {
-            text = getString(R.string.melding_test)
-            setOnClickListener { if (Melding.isToegestaan(context)) Melding.test(context) else vraagToestemming() }
-        })
-        AlertDialog.Builder(this).setTitle("Instellingen")
-            .setView(ScrollView(this).apply { addView(box) })
-            .setPositiveButton("Bewaar") { _, _ ->
+        scherm.findViewById<View>(R.id.test).setOnClickListener {
+            if (Melding.isToegestaan(this)) Melding.test(this) else vraagToestemming()
+        }
+        AlertDialog.Builder(this).setTitle(R.string.instellingen)
+            .setView(scherm)
+            .setPositiveButton(R.string.bewaar) { _, _ ->
                 prefs.edit().apply {
                     fields.forEach { putString(it.first, it.second.text.toString().trim()) }
                     putInt("region", region.selectedItemPosition)
                 }.apply()
                 Melding.zet(this, melding.isChecked)
                 load()
-            }.setNegativeButton("Annuleer", null)
+            }.setNegativeButton(R.string.annuleer, null)
             .setOnDismissListener { hint = null }.show()
-    }
-}
-
-class Chart(context: Context, val onSelect: (String) -> Unit) : View(context) {
-    private var points = emptyList<Point>()
-    private var creg = 0.0
-    private var selected = 0
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val hm = DateTimeFormatter.ofPattern("HH:mm")
-    private val left = 110f
-    private val textColor = TextView(context).currentTextColor
-
-    fun show(p: List<Point>, c: Double) {
-        points = p; creg = c
-        val now = ZonedDateTime.now(ZONE)
-        selected = p.indexOfLast { !it.time.isAfter(now) }.coerceAtLeast(0)
-        if (p.isNotEmpty()) report()
-        invalidate()
-    }
-
-    private fun report() {
-        val p = points[selected]
-        onSelect("%s  %s–%s\nJouw prijs: %.4f €/kWh\nCREG: %.4f €/kWh\nEPEX: %.2f €/MWh\nVerschil (CREG − prijs): %+.4f".format(
-            p.time.toLocalDate(), p.time.format(hm), p.time.plusMinutes(15).format(hm),
-            p.price, creg, p.epex * 1000, creg - p.price))
-    }
-
-    override fun onDraw(canvas: Canvas) {
-        if (points.isEmpty()) return
-        val min = minOf(0.0, points.minOf { it.price })
-        val max = maxOf(creg, points.maxOf { it.price }) * 1.1
-        val h = height - 50f
-        val step = (width - left) / points.size
-        fun y(v: Double) = (h - (v - min) / (max - min) * h).toFloat()
-        fun line(x1: Float, y1: Float, x2: Float, y2: Float, color: Int, w: Float) {
-            paint.color = color; paint.strokeWidth = w; canvas.drawLine(x1, y1, x2, y2, paint)
-        }
-        paint.textSize = 28f
-        points.forEachIndexed { i, p ->
-            val x = left + i * step
-            paint.color = if (creg > p.price) 0x5532B44A else 0x55E53935
-            canvas.drawRect(x, 0f, x + step, h, paint)
-            line(x, y(p.price), x + step, y(p.price), textColor, 5f)
-            if (i > 0) line(x, y(points[i - 1].price), x, y(p.price), textColor, 5f)
-            if (p.time.minute == 0 && p.time.hour % 4 == 0) {
-                paint.color = textColor; canvas.drawText("${p.time.hour}u", x, height - 10f, paint)
-            }
-        }
-        for (k in 0..4) {
-            val v = min + (max - min) * k / 4
-            paint.color = textColor
-            canvas.drawText("%.2f".format(v), 0f, y(v).coerceAtLeast(28f), paint)
-        }
-        line(left, y(creg), width.toFloat(), y(creg), 0xFF1E88E5.toInt(), 6f)
-        val sx = left + (selected + 0.5f) * step
-        line(sx, 0f, sx, h, textColor, 2f)
-        canvas.drawCircle(sx, y(points[selected].price), 10f, paint.apply { color = textColor })
-        canvas.drawCircle(sx, y(creg), 10f, paint.apply { color = 0xFF1E88E5.toInt() })
-    }
-
-    override fun onTouchEvent(e: MotionEvent): Boolean {
-        if (points.isEmpty()) return false
-        parent.requestDisallowInterceptTouchEvent(true)
-        selected = ((e.x - left) / (width - left) * points.size).toInt().coerceIn(0, points.size - 1)
-        report(); invalidate()
-        return true
     }
 }

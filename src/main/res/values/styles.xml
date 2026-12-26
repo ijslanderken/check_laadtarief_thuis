@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Kop">
+        <item name="android:textSize">@dimen/tekst_kop</item>
+        <item name="android:textColor">@color/tekst</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <style name="Label">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">@dimen/tekst_label</item>
+        <item name="android:textColor">@color/tekst_gedempt</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+    </style>
+
+    <style name="Waarde">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">@dimen/tekst_waarde</item>
+        <item name="android:textColor">@color/tekst</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+    </style>
+
+    <style name="Rij">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">@dimen/rijhoogte</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+    </style>
+
+    <style name="RijLabel" parent="Label">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+    </style>
+
+    <style name="Kaart">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:background">@drawable/kaart</item>
+        <item name="android:padding">@dimen/ruimte_dubbel</item>
+    </style>
+
+    <style name="Segment">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:button">@null</item>
+        <item name="android:background">@drawable/segment</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textSize">@dimen/tekst_waarde</item>
+        <item name="android:textColor">@color/segment_tekst</item>
+        <item name="android:fontFamily">sans-serif</item>
+    </style>
+
+    <style name="LegendaTekst" parent="Label">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginStart">@dimen/ruimte</item>
+    </style>
+
+    <style name="Groep" parent="Waarde">
+        <item name="android:layout_marginTop">@dimen/ruimte_dubbel</item>
+        <item name="android:textColor">@color/accent</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <style name="Knop">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">@dimen/aanraakhoogte</item>
+        <item name="android:layout_marginTop">@dimen/ruimte</item>
+        <item name="android:background">@drawable/knop</item>
+        <item name="android:gravity">center</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">@color/accent</item>
+        <item name="android:textSize">@dimen/tekst_waarde</item>
+        <item name="android:fontFamily">sans-serif</item>
+    </style>
+</resources>

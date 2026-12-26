@@ -20,8 +20,6 @@ import androidx.work.workDataOf
 import java.time.Duration
 import java.time.LocalDate
 import java.time.ZonedDateTime
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 /** Melding wanneer de prijzen van morgen beschikbaar zijn. */
 object Melding {
@@ -34,7 +32,6 @@ object Melding {
     private const val GEMELD = "gemeld_voor"
     private const val ID = 1
     private const val ID_TEST = 2
-    private val BELGIE = Locale.forLanguageTag("nl-BE")
 
     fun isAan(context: Context) = instellingen(context).getBoolean(AAN, true)
 
@@ -87,12 +84,11 @@ object Melding {
         if (!prijzen.volledig) throw PrijsFout(R.string.epex_onvolledig, dag)
         val goedkoopst = prijzen.punten.minBy { it.price }
         val uren = prijzen.punten.count { prijzen.creg > it.price } / 4.0
-        val uur = DateTimeFormatter.ofPattern("HH:mm")
         val tekst = context.getString(
             R.string.melding_tekst,
-            goedkoopst.time.format(uur), goedkoopst.time.plusMinutes(15).format(uur),
-            "%.4f".format(BELGIE, goedkoopst.price),
-            "%.2f".format(BELGIE, uren).trimEnd('0').trimEnd(','))
+            Opmaak.tijd(goedkoopst.time), Opmaak.tijd(goedkoopst.time.plusMinutes(15)),
+            Opmaak.getal(goedkoopst.price, 4),
+            Opmaak.getal(uren, 2).trimEnd('0').trimEnd(','))
 
         val open = Intent(context, MainActivity::class.java).putExtra(EXTRA_DAG, dag.toString())
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
@@ -101,6 +97,7 @@ object Melding {
             NotificationChannel(KANAAL, context.getString(R.string.melding_kanaal), NotificationManager.IMPORTANCE_LOW))
         beheer(context).notify(id, Notification.Builder(context, KANAAL)
             .setSmallIcon(R.drawable.ic_melding)
+            .setColor(context.getColor(R.color.accent))
             .setContentTitle(context.getString(titel))
             .setContentText(tekst)
             .setStyle(Notification.BigTextStyle().bigText(tekst))
