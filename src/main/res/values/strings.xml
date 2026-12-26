@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="creg_url" translatable="false">https://raw.githubusercontent.com/ijslanderken/check_laadtarief_thuis/main/src/main/assets/creg.json</string>
+    <string name="creg_onbekend">Geen CREG-tarief bekend voor %1$s. Vul het in bij Instellingen.</string>
+</resources>

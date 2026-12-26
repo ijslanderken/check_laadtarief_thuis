@@ -1,0 +1,48 @@
+name: CREG-tarieven bijwerken
+on:
+  schedule:
+    - cron: '17 6 * * 1' # elke maandag om 06:17 UTC
+  workflow_dispatch:
+  pull_request:
+    paths: ['tools/*creg.py', '.github/workflows/creg.yml', 'src/main/assets/creg.json']
+permissions:
+  contents: write
+  pull-requests: write
+concurrency:
+  group: creg-${{ github.ref }}
+jobs:
+  creg:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Script testen
+        run: python3 -m unittest discover tools
+      # In een pull request alleen controleren of de echte pagina leesbaar is.
+      - name: Pagina controleren
+        if: github.event_name == 'pull_request'
+        run: python3 tools/update_creg.py --controleer
+      - name: creg.json bijwerken
+        if: github.event_name != 'pull_request'
+        run: python3 tools/update_creg.py --samenvatting "$RUNNER_TEMP/samenvatting.md"
+      - name: Pull request openen of bijwerken
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASIS: ${{ github.ref_name }}
+          TAK: creg-update
+        run: |
+          if git diff --quiet; then
+            echo "Geen wijzigingen, geen pull request nodig."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$TAK"
+          git commit -am "Werk CREG-tarieven bij"
+          git push --force origin "$TAK"
+          nummer=$(gh pr list --head "$TAK" --base "$BASIS" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$nummer" ]; then
+            gh pr edit "$nummer" --body-file "$RUNNER_TEMP/samenvatting.md"
+          else
+            gh pr create --base "$BASIS" --head "$TAK" --title "Nieuwe CREG-tarieven" --body-file "$RUNNER_TEMP/samenvatting.md"
+          fi
