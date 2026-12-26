@@ -2,4 +2,13 @@
 <resources>
     <string name="creg_url" translatable="false">https://raw.githubusercontent.com/ijslanderken/check_laadtarief_thuis/main/src/main/assets/creg.json</string>
     <string name="creg_onbekend">Geen CREG-tarief bekend voor %1$s. Vul het in bij Instellingen.</string>
+
+    <string name="epex_url" translatable="false">https://api.energy-charts.info/price?bzn=BE&amp;start=%1$s&amp;end=%1$s</string>
+    <string name="epex_geen_verbinding">Prijzen niet opgehaald: geen verbinding met Energy-Charts. Controleer je internetverbinding en tik op Vandaag of Morgen om opnieuw te proberen.</string>
+    <string name="epex_serverfout">Prijzen niet opgehaald: Energy-Charts is tijdelijk niet beschikbaar (fout %1$d). Probeer het later opnieuw.</string>
+    <string name="epex_te_veel">Prijzen niet opgehaald: te veel aanvragen bij Energy-Charts. Wacht een minuut en probeer opnieuw.</string>
+    <string name="epex_onverwacht">Prijzen niet opgehaald: onverwacht antwoord van Energy-Charts. Mogelijk is de app aan een update toe.</string>
+    <string name="epex_nog_niet">Nog geen prijzen voor %1$s. De prijzen van morgen verschijnen meestal in de vroege namiddag.</string>
+    <string name="bron">Bron: Energy-Charts, Bundesnetzagentur | SMARD.de (CC BY 4.0)</string>
+    <string name="bron_onvolledig">Bron: Energy-Charts, Bundesnetzagentur | SMARD.de (CC BY 4.0). Onvolledig: %1$d van %2$d kwartieren.</string>
 </resources>

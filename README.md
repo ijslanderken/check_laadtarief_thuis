@@ -30,4 +30,18 @@ De workflow faalt, en schrijft niets weg, als:
 - een waarde niet tussen 0,15 en 0,80 €/kWh ligt;
 - het tarief voor het huidige kwartaal ontbreekt.
 
-GitHub schakelt geplande workflows in een openbare repo uit na 60 dagen zonder activiteit in de repo. Open dan **Actions** → **CREG-tarieven bijwerken** en klik op **Enable workflow**.
+## EPEX-prijzen
+
+De kwartierprijzen komen van [Energy-Charts](https://www.energy-charts.info/) van Fraunhofer ISE, met gegevens van Bundesnetzagentur | SMARD.de (licentie [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.nl)). De API laat 2 aanvragen per minuut toe; daarom onthoudt de app opgehaalde dagen tot je ze afsluit. De app rekent ze om van €/MWh naar €/kWh.
+
+De workflow **EPEX-prijzen controleren** roept de API elke dag aan. Hij faalt, en GitHub stuurt je dan een e-mail, als:
+
+- de API na drie pogingen niet bereikbaar is;
+- velden of eenheid gewijzigd zijn;
+- de prijzen van vandaag niet precies 96 kwartieren bevatten (92 of 100 op de dagen met zomer- en wintertijd).
+
+Een dag zelf controleren kan met `python tools/check_epex.py 2026-10-25`.
+
+## Geplande workflows
+
+GitHub schakelt geplande workflows in een openbare repo uit na 60 dagen zonder activiteit in de repo. Open dan de workflow onder **Actions** en klik op **Enable workflow**.

@@ -4,10 +4,9 @@ import android.app.*
 import android.content.Context
 import android.graphics.*
 import android.os.Bundle
+import android.util.TypedValue
 import android.view.*
 import android.widget.*
-import org.json.JSONObject
-import java.net.URL
 import java.time.*
 import java.time.format.DateTimeFormatter
 
@@ -20,12 +19,16 @@ class MainActivity : Activity() {
     private val prefs by lazy { getSharedPreferences("s", MODE_PRIVATE) }
     private lateinit var info: TextView
     private lateinit var chart: Chart
+    private lateinit var source: TextView
     private var offset = 0L
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
         info = TextView(this).apply { textSize = 16f; minLines = 5 }
         chart = Chart(this) { info.text = it }
+        source = TextView(this).apply {
+            setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.tekst_label))
+        }
         val bar = LinearLayout(this)
         fun button(t: String, action: () -> Unit) = bar.addView(
             Button(this).apply { text = t; setOnClickListener { action() } },
@@ -38,6 +41,7 @@ class MainActivity : Activity() {
             setPadding(24, 24, 24, 24)
             addView(bar); addView(info)
             addView(chart, LinearLayout.LayoutParams(-1, 0, 1f))
+            addView(source)
         })
     }
 
@@ -51,6 +55,7 @@ class MainActivity : Activity() {
         val wanted = offset
         chart.show(emptyList(), 0.0)
         info.text = "Laden…"
+        source.text = getString(R.string.bron)
         val override = num("creg", Double.NaN)
         val region = prefs.getInt("region", 0)
         val a = num("a", 1.0); val b = num("b", 0.0); val c = num("c", 0.0)
@@ -62,20 +67,19 @@ class MainActivity : Activity() {
                 runOnUiThread { if (wanted == offset) info.text = getString(R.string.creg_onbekend, day) }
                 return@Thread
             }
-            val result = runCatching {
-                val json = JSONObject(URL("https://api.energy-charts.info/price?bzn=BE&start=$day&end=$day").readText())
-                val t = json.getJSONArray("unix_seconds"); val p = json.getJSONArray("price")
-                (0 until t.length()).filter { !p.isNull(it) }.map {
-                    val epex = p.getDouble(it) / 1000 // €/MWh -> €/kWh
-                    Point(Instant.ofEpochSecond(t.getLong(it)).atZone(ZONE), epex, (a * epex + b + c) * d + e)
-                }.filter { it.time.toLocalDate() == day }
-            }
-            runOnUiThread {
-                if (wanted != offset) return@runOnUiThread
-                val points = result.getOrNull()
-                if (points.isNullOrEmpty())
-                    info.text = "Geen prijzen voor $day. Morgen verschijnt meestal in de vroege namiddag. ${result.exceptionOrNull()?.message ?: ""}"
-                else chart.show(points, creg)
+            try {
+                val points = Epex.haal(applicationContext, day).map {
+                    Point(it.tijd, it.epex, (a * it.epex + b + c) * d + e)
+                }
+                val expected = Epex.aantalKwartieren(day)
+                runOnUiThread {
+                    if (wanted != offset) return@runOnUiThread
+                    chart.show(points, creg)
+                    if (points.size != expected)
+                        source.text = getString(R.string.bron_onvolledig, points.size, expected)
+                }
+            } catch (f: EpexFout) {
+                runOnUiThread { if (wanted == offset) info.text = f.melding(this) }
             }
         }.start()
     }
