@@ -1,12 +1,17 @@
 package be.laadprijs
 
+import android.Manifest
 import android.app.*
 import android.content.Context
+import android.content.Intent
 import android.graphics.*
+import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.util.TypedValue
 import android.view.*
 import android.widget.*
+import androidx.work.ExistingWorkPolicy
 import java.time.*
 import java.time.format.DateTimeFormatter
 
@@ -16,10 +21,11 @@ val REGIONS = arrayOf("Vlaanderen", "Brussel", "Wallonië")
 class Point(val time: ZonedDateTime, val epex: Double, val price: Double)
 
 class MainActivity : Activity() {
-    private val prefs by lazy { getSharedPreferences("s", MODE_PRIVATE) }
+    private val prefs by lazy { instellingen(this) }
     private lateinit var info: TextView
     private lateinit var chart: Chart
     private lateinit var source: TextView
+    private var hint: TextView? = null
     private var offset = 0L
 
     override fun onCreate(b: Bundle?) {
@@ -43,12 +49,36 @@ class MainActivity : Activity() {
             addView(chart, LinearLayout.LayoutParams(-1, 0, 1f))
             addView(source)
         })
+        if (b == null) openDag(intent)
+        Melding.plan(this, ExistingWorkPolicy.KEEP)
     }
 
-    override fun onResume() { super.onResume(); load() }
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        openDag(intent)
+    }
 
-    private fun num(key: String, def: Double) =
-        prefs.getString(key, "")!!.replace(',', '.').toDoubleOrNull() ?: def
+    override fun onResume() { super.onResume(); toonHint(); load() }
+
+    override fun onRequestPermissionsResult(code: Int, permissions: Array<out String>, results: IntArray) {
+        super.onRequestPermissionsResult(code, permissions, results)
+        toonHint()
+    }
+
+    /** Een tik op de melding opent de dag waarover ze gaat: morgen, of na middernacht vandaag. */
+    private fun openDag(intent: Intent) {
+        val dag = intent.getStringExtra(Melding.EXTRA_DAG) ?: return
+        offset = if (LocalDate.parse(dag) > LocalDate.now(ZONE)) 1 else 0
+    }
+
+    private fun vraagToestemming() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !Melding.isToegestaan(this))
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 0)
+    }
+
+    private fun toonHint() {
+        hint?.visibility = if (Melding.isToegestaan(this)) View.GONE else View.VISIBLE
+    }
 
     private fun load() {
         val day = LocalDate.now(ZONE).plusDays(offset)
@@ -56,29 +86,16 @@ class MainActivity : Activity() {
         chart.show(emptyList(), 0.0)
         info.text = "Laden…"
         source.text = getString(R.string.bron)
-        val override = num("creg", Double.NaN)
-        val region = prefs.getInt("region", 0)
-        val a = num("a", 1.0); val b = num("b", 0.0); val c = num("c", 0.0)
-        val d = num("d", 1.06); val e = num("e", 0.0)
         Thread {
-            // De handmatige waarde uit Instellingen heeft altijd voorrang.
-            val creg = if (!override.isNaN()) override else Creg.tarief(applicationContext, day, region)
-            if (creg == null) {
-                runOnUiThread { if (wanted == offset) info.text = getString(R.string.creg_onbekend, day) }
-                return@Thread
-            }
             try {
-                val points = Epex.haal(applicationContext, day).map {
-                    Point(it.tijd, it.epex, (a * it.epex + b + c) * d + e)
-                }
-                val expected = Epex.aantalKwartieren(day)
+                val prijzen = Dagprijzen.haal(applicationContext, day)
                 runOnUiThread {
                     if (wanted != offset) return@runOnUiThread
-                    chart.show(points, creg)
-                    if (points.size != expected)
-                        source.text = getString(R.string.bron_onvolledig, points.size, expected)
+                    chart.show(prijzen.punten, prijzen.creg)
+                    if (!prijzen.volledig)
+                        source.text = getString(R.string.bron_onvolledig, prijzen.punten.size, prijzen.verwacht)
                 }
-            } catch (f: EpexFout) {
+            } catch (f: PrijsFout) {
                 runOnUiThread { if (wanted == offset) info.text = f.melding(this) }
             }
         }.start()
@@ -99,6 +116,25 @@ class MainActivity : Activity() {
             setSelection(prefs.getInt("region", 0))
         }
         box.addView(region)
+        val melding = Switch(this).apply {
+            text = getString(R.string.melding_schakelaar)
+            isChecked = Melding.isAan(context)
+            setOnCheckedChangeListener { _, aan -> if (aan) vraagToestemming() }
+        }
+        box.addView(melding)
+        hint = TextView(this).apply {
+            text = getString(R.string.melding_hint)
+            setOnClickListener {
+                startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+            }
+        }
+        box.addView(hint)
+        toonHint()
+        box.addView(Button(this).apply {
+            text = getString(R.string.melding_test)
+            setOnClickListener { if (Melding.isToegestaan(context)) Melding.test(context) else vraagToestemming() }
+        })
         AlertDialog.Builder(this).setTitle("Instellingen")
             .setView(ScrollView(this).apply { addView(box) })
             .setPositiveButton("Bewaar") { _, _ ->
@@ -106,8 +142,10 @@ class MainActivity : Activity() {
                     fields.forEach { putString(it.first, it.second.text.toString().trim()) }
                     putInt("region", region.selectedItemPosition)
                 }.apply()
+                Melding.zet(this, melding.isChecked)
                 load()
-            }.setNegativeButton("Annuleer", null).show()
+            }.setNegativeButton("Annuleer", null)
+            .setOnDismissListener { hint = null }.show()
     }
 }
 

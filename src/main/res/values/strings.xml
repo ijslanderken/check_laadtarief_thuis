@@ -11,4 +11,15 @@
     <string name="epex_nog_niet">Nog geen prijzen voor %1$s. De prijzen van morgen verschijnen meestal in de vroege namiddag.</string>
     <string name="bron">Bron: Energy-Charts, Bundesnetzagentur | SMARD.de (CC BY 4.0)</string>
     <string name="bron_onvolledig">Bron: Energy-Charts, Bundesnetzagentur | SMARD.de (CC BY 4.0). Onvolledig: %1$d van %2$d kwartieren.</string>
+
+    <string name="epex_onvolledig">De prijzen voor %1$s zijn nog niet volledig.</string>
+
+    <string name="melding_kanaal">Prijzen morgen</string>
+    <string name="melding_titel">Prijzen voor morgen zijn beschikbaar</string>
+    <string name="melding_titel_test_morgen">Test: prijzen voor morgen zijn beschikbaar</string>
+    <string name="melding_titel_test_vandaag">Test met de prijzen van vandaag</string>
+    <string name="melding_tekst">Goedkoopste kwartier: %1$s–%2$s aan %3$s €/kWh. CREG ligt boven jouw prijs gedurende %4$s uur.</string>
+    <string name="melding_schakelaar">Melding als prijzen van morgen beschikbaar zijn</string>
+    <string name="melding_hint">Meldingen zijn niet toegestaan voor deze app. Tik hier om ze toe te staan.</string>
+    <string name="melding_test">Test melding</string>
 </resources>
