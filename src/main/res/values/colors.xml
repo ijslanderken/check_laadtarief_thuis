@@ -16,5 +16,6 @@
 
     <color name="tekst">#F2F5F7</color>
     <color name="tekst_gedempt">#9FB1BF</color>
+    <color name="raster">#26FFFFFF</color>
     <color name="prijslijn">#DCE4EA</color>
 </resources>

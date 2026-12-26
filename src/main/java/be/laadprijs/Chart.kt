@@ -28,9 +28,10 @@ class Chart(context: Context, attrs: AttributeSet) : View(context, attrs) {
     private val ruimte = maat(R.dimen.ruimte)
     private val markering = maat(R.dimen.grafiek_markering)
     private val eenheid = context.getString(R.string.eenheid_as)
-    private val vlak = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val vlak = Paint() // zonder anti-aliasing, anders zijn er naden tussen de kwartieren zichtbaar
+    private val stip = Paint(Paint.ANTI_ALIAS_FLAG)
     private val raster = Paint().apply {
-        color = kleur(R.color.lijn); strokeWidth = maat(R.dimen.grafiek_raster)
+        color = kleur(R.color.raster); strokeWidth = maat(R.dimen.grafiek_raster)
     }
     private val prijslijn = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = kleur(R.color.prijslijn); strokeWidth = maat(R.dimen.grafiek_prijslijn)
@@ -84,9 +85,11 @@ class Chart(context: Context, attrs: AttributeSet) : View(context, attrs) {
         }
 
         tekst.textAlign = Paint.Align.CENTER
+        val half = tekst.measureText(Opmaak.tijd(points[0].time)) / 2
+        // Elke 4 uur, of elke 6 uur als de tijden elkaar anders zouden raken.
+        val uren = if (16 * step > 3 * half + ruimte / 2) 4 else 6
         points.forEachIndexed { i, p ->
-            if (p.time.minute == 0 && p.time.hour % 4 == 0) {
-                val half = tekst.measureText(Opmaak.tijd(p.time)) / 2
+            if (p.time.minute == 0 && p.time.hour % uren == 0) {
                 canvas.drawText(Opmaak.tijd(p.time), x(i).coerceIn(left + half, width - half), height - tekst.descent(), tekst)
             }
         }
@@ -101,10 +104,10 @@ class Chart(context: Context, attrs: AttributeSet) : View(context, attrs) {
 
         val sx = left + (selected + 0.5f) * step
         canvas.drawLine(sx, boven, sx, onder, selectielijn)
-        vlak.color = kleur(R.color.prijslijn)
-        canvas.drawCircle(sx, y(points[selected].price), markering, vlak)
-        vlak.color = kleur(R.color.accent)
-        canvas.drawCircle(sx, y(creg), markering, vlak)
+        stip.color = kleur(R.color.prijslijn)
+        canvas.drawCircle(sx, y(points[selected].price), markering, stip)
+        stip.color = kleur(R.color.accent)
+        canvas.drawCircle(sx, y(creg), markering, stip)
     }
 
     /** Ronde afstand tussen de rasterlijnen (1, 2 of 5 maal een macht van tien), voor 3 tot 7 lijnen. */

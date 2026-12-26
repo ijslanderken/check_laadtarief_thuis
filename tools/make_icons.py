@@ -14,7 +14,7 @@ icon.png moet vierkant zijn, met het logo op een egale achtergrond.
 from collections import Counter
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 MAP = Path(__file__).resolve().parent.parent
 RES = MAP / "src/main/res"
@@ -61,9 +61,10 @@ def maak_laag(logo, midden, schaal, grootte):
     return laag
 
 
-def maak_monochroom(laag):
-    wit = Image.new("RGBA", laag.size, (255, 255, 255, 0))
-    wit.putalpha(laag.getchannel("A"))
+def maak_vorm(logo):
+    """Wit silhouet van het logo, met dunne naden tussen de kleurvlakken gedicht."""
+    wit = Image.new("RGBA", logo.size, (255, 255, 255, 0))
+    wit.putalpha(logo.getchannel("A").filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.MinFilter(9)))
     return wit
 
 
@@ -99,15 +100,16 @@ def main():
         raise SystemExit("geen logo gevonden: alles lijkt op de achtergrondkleur")
     midden = ((kader[0] + kader[2]) / 2, (kader[1] + kader[3]) / 2)
     verste = straal(logo, midden)
+    vorm = maak_vorm(logo)
 
     lagen = {}
     for naam, factor in DICHTHEDEN.items():
         schaal = VEILIG_DP / 2 * MARGE * factor / verste
-        laag = maak_laag(logo, midden, schaal, round(CANVAS_DP * factor))
-        lagen[naam] = laag, maak_monochroom(laag)
+        grootte = round(CANVAS_DP * factor)
+        lagen[naam] = maak_laag(logo, midden, schaal, grootte), maak_laag(vorm, midden, schaal, grootte)
         doel = RES / f"mipmap-{naam}"
         doel.mkdir(parents=True, exist_ok=True)
-        laag.save(doel / "ic_launcher_foreground.png", optimize=True)
+        lagen[naam][0].save(doel / "ic_launcher_foreground.png", optimize=True)
         lagen[naam][1].save(doel / "ic_launcher_monochrome.png", optimize=True)
 
     (RES / "values/ic_launcher_background.xml").write_text(
