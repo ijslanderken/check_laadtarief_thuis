@@ -1,4 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <dimen name="ruimte">8dp</dimen>
+    <dimen name="ruimte_dubbel">16dp</dimen>
+    <dimen name="hoek">8dp</dimen>
+    <dimen name="aanraakhoogte">48dp</dimen>
+    <dimen name="rijhoogte">32dp</dimen>
+    <dimen name="bolletje">8dp</dimen>
+    <dimen name="pictogram">24dp</dimen>
+    <dimen name="rand">1dp</dimen>
+
+    <dimen name="tekst_kop">20sp</dimen>
+    <dimen name="tekst_waarde">18sp</dimen>
     <dimen name="tekst_label">12sp</dimen>
+
+    <dimen name="grafiek_min_hoogte">240dp</dimen>
+    <dimen name="grafiek_prijslijn">2dp</dimen>
+    <dimen name="grafiek_creglijn">2dp</dimen>
+    <dimen name="grafiek_raster">1dp</dimen>
+    <dimen name="grafiek_markering">5dp</dimen>
+    <dimen name="legenda_breedte">16dp</dimen>
+    <dimen name="legenda_vlak">12dp</dimen>
 </resources>

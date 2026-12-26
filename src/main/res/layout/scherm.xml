@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/ruimte_dubbel">
+
+        <LinearLayout style="@style/Rij">
+            <TextView
+                style="@style/Kop"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:accessibilityHeading="true"
+                android:text="@string/app_naam" />
+            <ImageButton
+                android:id="@+id/instellingen"
+                android:layout_width="@dimen/aanraakhoogte"
+                android:layout_height="@dimen/aanraakhoogte"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/instellingen"
+                android:src="@drawable/ic_instellingen" />
+        </LinearLayout>
+
+        <RadioGroup
+            android:id="@+id/dagkeuze"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/aanraakhoogte"
+            android:layout_marginTop="@dimen/ruimte"
+            android:background="@drawable/kaart"
+            android:orientation="horizontal">
+            <RadioButton android:id="@+id/vandaag" style="@style/Segment" android:checked="true" android:text="@string/vandaag" />
+            <RadioButton android:id="@+id/morgen" style="@style/Segment" android:text="@string/morgen" />
+        </RadioGroup>
+
+        <FrameLayout
+            style="@style/Kaart"
+            android:layout_marginTop="@dimen/ruimte_dubbel">
+
+            <LinearLayout
+                android:id="@+id/waarden"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="invisible">
+                <LinearLayout style="@style/Rij" android:minHeight="@dimen/pictogram">
+                    <TextView android:id="@+id/datum" style="@style/RijLabel" />
+                    <TextView
+                        android:id="@+id/oordeel"
+                        style="@style/Label"
+                        android:drawableStart="@drawable/bolletje"
+                        android:drawablePadding="@dimen/ruimte"
+                        android:textColor="@color/tekst" />
+                </LinearLayout>
+                <LinearLayout style="@style/Rij">
+                    <TextView style="@style/RijLabel" android:text="@string/rij_tijdvak" />
+                    <TextView android:id="@+id/tijdvak" style="@style/Waarde" />
+                </LinearLayout>
+                <LinearLayout style="@style/Rij">
+                    <TextView style="@style/RijLabel" android:text="@string/rij_prijs" />
+                    <TextView android:id="@+id/prijs" style="@style/Waarde" />
+                </LinearLayout>
+                <LinearLayout style="@style/Rij">
+                    <TextView style="@style/RijLabel" android:text="@string/rij_creg" />
+                    <TextView android:id="@+id/creg" style="@style/Waarde" />
+                </LinearLayout>
+                <LinearLayout style="@style/Rij">
+                    <TextView style="@style/RijLabel" android:text="@string/rij_verschil" />
+                    <TextView android:id="@+id/verschil" style="@style/Waarde" />
+                </LinearLayout>
+                <LinearLayout style="@style/Rij">
+                    <TextView style="@style/RijLabel" android:text="@string/rij_epex" />
+                    <TextView android:id="@+id/epex" style="@style/Waarde" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/bericht"
+                style="@style/Waarde"
+                android:layout_width="match_parent"
+                android:accessibilityLiveRegion="polite" />
+        </FrameLayout>
+
+        <LinearLayout
+            style="@style/Kaart"
+            android:layout_height="0dp"
+            android:layout_marginTop="@dimen/ruimte_dubbel"
+            android:layout_weight="1">
+            <be.laadprijs.Chart
+                android:id="@+id/grafiek"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginBottom="@dimen/ruimte"
+                android:layout_weight="1"
+                android:minHeight="@dimen/grafiek_min_hoogte" />
+            <LinearLayout style="@style/Rij" android:minHeight="@dimen/pictogram">
+                <View android:layout_width="@dimen/legenda_breedte" android:layout_height="@dimen/grafiek_prijslijn" android:background="@color/prijslijn" />
+                <TextView style="@style/LegendaTekst" android:text="@string/legenda_prijs" />
+                <View android:layout_width="@dimen/legenda_breedte" android:layout_height="@dimen/grafiek_prijslijn" android:background="@color/accent" />
+                <TextView style="@style/LegendaTekst" android:text="@string/legenda_creg" />
+            </LinearLayout>
+            <LinearLayout style="@style/Rij" android:minHeight="@dimen/pictogram">
+                <View android:layout_width="@dimen/legenda_breedte" android:layout_height="@dimen/legenda_vlak" android:background="@color/vlak_lager" />
+                <TextView style="@style/LegendaTekst" android:text="@string/legenda_lager" />
+                <View android:layout_width="@dimen/legenda_breedte" android:layout_height="@dimen/legenda_vlak" android:background="@color/vlak_hoger" />
+                <TextView style="@style/LegendaTekst" android:text="@string/legenda_hoger" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/bron"
+            style="@style/Label"
+            android:layout_marginTop="@dimen/ruimte" />
+    </LinearLayout>
+</ScrollView>

@@ -10,7 +10,7 @@ object Creg {
     private const val TIMEOUT_MS = 5_000
     private const val GELDIG_MS = 6 * 60 * 60 * 1000L
     private val PLAUSIBEL = 0.15..0.80 // €/kWh
-    private val GEWESTEN = listOf("vlaanderen", "brussel", "wallonie") // zelfde volgorde als REGIONS
+    private val GEWESTEN = listOf("vlaanderen", "brussel", "wallonie") // zelfde volgorde als R.array.gewesten
 
     private class Tarief(val begin: LocalDate, val einde: LocalDate, val perGewest: List<Double>)
 

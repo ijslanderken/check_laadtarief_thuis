@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Eén vast donker thema, ook als het toestel op licht staat. -->
+    <style name="Thema" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/achtergrond</item>
+        <item name="android:colorBackground">@color/kaart</item>
+        <item name="android:colorBackgroundFloating">@color/kaart</item>
+        <item name="android:statusBarColor">@color/achtergrond</item>
+        <item name="android:navigationBarColor">@color/achtergrond</item>
+        <item name="android:colorPrimary">@color/achtergrond</item>
+        <item name="android:colorPrimaryDark">@color/achtergrond</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:textColorPrimary">@color/tekst</item>
+        <item name="android:textColorSecondary">@color/tekst_gedempt</item>
+        <item name="android:textColorHint">@color/tekst_gedempt</item>
+        <item name="android:forceDarkAllowed">false</item>
+        <item name="android:alertDialogTheme">@style/Thema.Dialoog</item>
+    </style>
+
+    <style name="Thema.Dialoog" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/dialoog</item>
+        <item name="android:windowElevation">0dp</item>
+        <item name="android:buttonBarButtonStyle">@style/DialoogKnop</item>
+        <item name="android:colorBackground">@color/kaart</item>
+        <item name="android:colorBackgroundFloating">@color/kaart</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:textColorPrimary">@color/tekst</item>
+        <item name="android:textColorSecondary">@color/tekst_gedempt</item>
+        <item name="android:textColorHint">@color/tekst_gedempt</item>
+    </style>
+
+    <style name="DialoogKnop" parent="@android:style/Widget.Material.Button.Borderless.Colored">
+        <item name="android:textAllCaps">false</item>
+    </style>
+</resources>

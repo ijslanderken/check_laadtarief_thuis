@@ -6,7 +6,8 @@ import java.time.LocalDate
 
 /** Fout bij het bepalen van de prijzen, met een tekst voor de gebruiker. */
 class PrijsFout(private val tekst: Int, private vararg val details: Any) : Exception() {
-    fun melding(context: Context) = context.getString(tekst, *details)
+    fun melding(context: Context): String = context.getString(
+        tekst, *details.map { if (it is LocalDate) Opmaak.datum(it) else it }.toTypedArray())
 }
 
 fun instellingen(context: Context): SharedPreferences = context.getSharedPreferences("s", Context.MODE_PRIVATE)
