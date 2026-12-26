@@ -13,7 +13,7 @@ class PrijsFout(private val tekst: Int, private vararg val details: Any) : Excep
 fun instellingen(context: Context): SharedPreferences = context.getSharedPreferences("s", Context.MODE_PRIVATE)
 
 /** De prijzen van één dag volgens de eigen formule, met het CREG-tarief dat die dag geldt. */
-class Dagprijzen(val punten: List<Point>, val creg: Double, val verwacht: Int) {
+class Dagprijzen(val punten: List<Point>, val creg: Double, val verwacht: Int, val bron: Int) {
     val volledig get() = punten.size == verwacht
 
     companion object {
@@ -30,8 +30,9 @@ class Dagprijzen(val punten: List<Point>, val creg: Double, val verwacht: Int) {
 
             val a = getal("a", 1.0); val b = getal("b", 0.0); val c = getal("c", 0.0)
             val d = getal("d", 1.06); val e = getal("e", 0.0)
-            val punten = Epex.haal(context, dag).map { Point(it.tijd, it.epex, (a * it.epex + b + c) * d + e) }
-            return Dagprijzen(punten, creg, Epex.aantalKwartieren(dag))
+            val kwartieren = Epex.haal(context, dag)
+            val punten = kwartieren.lijst.map { Point(it.tijd, it.epex, (a * it.epex + b + c) * d + e) }
+            return Dagprijzen(punten, creg, Epex.aantalKwartieren(dag), kwartieren.bron)
         }
     }
 }
