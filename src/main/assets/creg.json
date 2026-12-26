@@ -3,17 +3,10 @@
   "eenheid": "EUR/kWh",
   "tarieven": [
     {
-      "begin": "2027-01-01",
-      "einde": "2027-03-31",
-      "vlaanderen": 0.3616,
-      "brussel": 0.4136,
-      "wallonie": 0.4188
-    },
-    {
       "begin": "2026-10-01",
       "einde": "2026-12-31",
       "vlaanderen": 0.3225,
-      "brussel": 0.3688,
+      "brussel": 0.35,
       "wallonie": 0.3779
     },
     {
