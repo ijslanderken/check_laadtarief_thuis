@@ -4,7 +4,7 @@ Android-app die de Belgische EPEX day-ahead kwartierprijzen omrekent naar je eig
 
 Jouw prijs = (A × EPEX + B + C) × D + E. De waarden A tot E stel je in de app in via Instellingen.
 
-De app gebruikt geen externe bibliotheken.
+De enige externe bibliotheek is `androidx.work:work-runtime-ktx` (WorkManager), voor de dagelijkse melding.
 
 ## APK downloaden
 
@@ -42,6 +42,13 @@ De workflow **EPEX-prijzen controleren** roept de API elke dag aan. Hij faalt, e
 
 Een dag zelf controleren kan met `python tools/check_epex.py 2026-10-25`.
 
-## Geplande workflows
+## Melding voor de prijzen van morgen
 
+De app kijkt elke dag vanaf 12:45 (Belgische tijd) of de prijzen van morgen er zijn, en probeert het tot 18:00 elke 15 minuten opnieuw. Je krijgt hoogstens één melding per dag, zonder geluid of trillen, en alleen als alle kwartieren beschikbaar zijn. De planning blijft bestaan na een herstart van de telefoon.
+
+**De timing is niet exact.** Android stelt achtergrondtaken uit om de batterij te sparen (Doze), vooral als de telefoon lang stil ligt. De melding kan daardoor later komen dan de prijzen. Komt ze vaak veel te laat, zet dan in de Android-instellingen het batterijgebruik van Laadprijs op **Onbeperkt**.
+
+In Instellingen kun je de melding uitzetten en met **Test melding** meteen uitproberen. De test gebruikt je bewaarde instellingen, en de prijzen van vandaag zolang die van morgen er niet zijn. Op Android 13 en hoger moet je meldingen eenmalig toestaan.
+
+## Geplande workflows
 GitHub schakelt geplande workflows in een openbare repo uit na 60 dagen zonder activiteit in de repo. Open dan de workflow onder **Actions** en klik op **Enable workflow**.
