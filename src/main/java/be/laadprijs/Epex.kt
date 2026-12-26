@@ -23,13 +23,19 @@ class EpexFout(private val tekst: Int, private vararg val details: Any) : Except
 object Epex {
     private const val TIMEOUT_MS = 15_000
     private const val EENHEID = "EUR / MWh"
+    private const val HTTP_TE_VEEL = 429
+
+    // De API laat maar 2 aanvragen per minuut toe. Volledige dagen wijzigen niet meer en worden onthouden.
+    private val onthouden = HashMap<LocalDate, List<Kwartier>>()
 
     /** Kwartieren in een dag: 96, of 92 en 100 bij de overgang naar zomer- en wintertijd. */
     fun aantalKwartieren(dag: LocalDate) =
         (Duration.between(dag.atStartOfDay(ZONE), dag.plusDays(1).atStartOfDay(ZONE)).toMinutes() / 15).toInt()
 
     /** Haalt de prijzen van een dag op; ontbrekende waarden worden overgeslagen. Niet op de UI-thread aanroepen. */
+    @Synchronized
     fun haal(context: Context, dag: LocalDate): List<Kwartier> {
+        onthouden[dag]?.let { return it }
         val antwoord = try {
             download(context.getString(R.string.epex_url, dag))
         } catch (e: IOException) {
@@ -41,6 +47,7 @@ object Epex {
             throw EpexFout(R.string.epex_onverwacht)
         }
         if (kwartieren.isEmpty()) throw EpexFout(R.string.epex_nog_niet, dag)
+        if (kwartieren.size == aantalKwartieren(dag)) onthouden[dag] = kwartieren
         return kwartieren
     }
 
@@ -52,6 +59,7 @@ object Epex {
         return when (val code = verbinding.responseCode) {
             HttpURLConnection.HTTP_OK -> verbinding.inputStream.bufferedReader().use { it.readText() }
             HttpURLConnection.HTTP_NOT_FOUND -> null
+            HTTP_TE_VEEL -> throw EpexFout(R.string.epex_te_veel)
             else -> throw EpexFout(R.string.epex_serverfout, code)
         }
     }

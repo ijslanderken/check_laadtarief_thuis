@@ -32,7 +32,7 @@ De workflow faalt, en schrijft niets weg, als:
 
 ## EPEX-prijzen
 
-De kwartierprijzen komen van [Energy-Charts](https://www.energy-charts.info/) van Fraunhofer ISE (licentie [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.nl)). De app rekent ze om van €/MWh naar €/kWh.
+De kwartierprijzen komen van [Energy-Charts](https://www.energy-charts.info/) van Fraunhofer ISE, met gegevens van Bundesnetzagentur | SMARD.de (licentie [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.nl)). De API laat 2 aanvragen per minuut toe; daarom onthoudt de app opgehaalde dagen tot je ze afsluit. De app rekent ze om van €/MWh naar €/kWh.
 
 De workflow **EPEX-prijzen controleren** roept de API elke dag aan. Hij faalt, en GitHub stuurt je dan een e-mail, als:
 

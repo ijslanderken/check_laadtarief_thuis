@@ -17,7 +17,8 @@ URL = "https://api.energy-charts.info/price?bzn=BE&start={dag}&end={dag}"
 ZONE = ZoneInfo("Europe/Brussels")
 EENHEID = "EUR / MWh"
 KWARTIER = 900  # seconden
-POGINGEN, WACHTTIJD = 3, 20
+POGINGEN = 3
+WACHTTIJD = 40  # seconden tussen aanvragen; de API laat er 2 per minuut toe
 
 
 class EpexFout(Exception):
@@ -71,7 +72,9 @@ def haal_op(dag):
 def main(argumenten):
     dagen = [datetime.date.fromisoformat(a) for a in argumenten]
     fouten = 0
-    for dag in dagen or [datetime.datetime.now(ZONE).date()]:
+    for nummer, dag in enumerate(dagen or [datetime.datetime.now(ZONE).date()]):
+        if nummer:
+            time.sleep(WACHTTIJD)
         try:
             prijzen = controleer(haal_op(dag), dag)
             print(f"{dag}: in orde, {len(prijzen)} kwartieren, "
